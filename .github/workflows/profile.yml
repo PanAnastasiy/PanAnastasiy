@@ -20,16 +20,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Collect anonymous activity
+      - name: Refresh approved projects
         env:
           PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
           PANSOLUTIONS_TOKEN: ${{ secrets.PANSOLUTIONS_TOKEN }}
-        run: node activity.cjs "$env:RUNNER_TEMP/activity.json"
-      - run: npm install --no-save --ignore-scripts @resvg/resvg-js@2.6.2
-      - run: node profile.cjs practice "$env:RUNNER_TEMP/activity.json"
+        run: |
+          if (!$env:PROFILE_TOKEN -and !$env:PANSOLUTIONS_TOKEN) {
+            Write-Output "::warning::Using the saved project snapshot until read tokens are configured."
+          } else {
+            node activity.cjs banners/activity.json
+          }
+      - run: npm install --no-save --ignore-scripts @resvg/resvg-js@2.6.2 simple-icons@13.21.0 gifenc@1.0.3
+      - run: node profile.cjs practice banners/activity.json
       - shell: bash
         run: |
-          git add banners/profile.png banners/profile.svg
+          git add banners/profile.png banners/profile.svg banners/profile.gif banners/activity.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

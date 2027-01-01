@@ -1,6 +1,8 @@
-![PanAnastasiy | Data Engineering · Python + SQL | PanSolutions, private projects and LeetCode](banners/profile.svg)
+![PanAnastasiy | Data Engineering · Python + SQL | PanSolutions, private projects and LeetCode](banners/profile.gif)
 
-The mint line combines my commits across [PanSolutions](https://github.com/PanSolutions). The other lines show my two most active private projects outside the organization. Taller marks indicate busier weeks. Totals include all connected private projects and PanSolutions repositories, counting each commit once per repository across branches.
+[Static version](banners/profile.png) · [Animated SVG](banners/profile.svg) · [PanSolutions](https://github.com/PanSolutions)
+
+Each node represents a project. The graph groups repositories visually. Counts cover my commits across branches over 52 weeks, with duplicate commits counted once per repository. A dash means no matching commits were found.
 
 ### Explore the projects
 
@@ -11,4 +13,5 @@ The mint line combines my commits across [PanSolutions](https://github.com/PanSo
 🔴 **[Factory parts breakdown](https://github.com/PanAnastasiy/pandas_factory_task)** · A Python pipeline expands nested bills of materials into a full component tree.
 
 🟠 **[LeetCode in Python](https://github.com/PanAnastasiy/LeetCode)** · The chart counts each problem ID once, on the day its first Python file was committed. It shows the seven days ending with the latest addition.
+
 

@@ -1,0 +1,54 @@
+{
+  "end": "2027-01-01",
+  "active": 6,
+  "commits": 35,
+  "activeDays": 25,
+  "projects": [
+    {
+      "name": "PanfilenkaCVBackend",
+      "company": true,
+      "count": 4,
+      "last": "2026-12-22"
+    },
+    {
+      "name": "CVBuilder.io-Backend",
+      "company": false,
+      "count": 5,
+      "last": "2026-12-03"
+    },
+    {
+      "name": "CVBuilder.io-Frontend",
+      "company": false,
+      "count": 3,
+      "last": "2026-12-02"
+    },
+    {
+      "name": "YandexGoAnalytics",
+      "company": true,
+      "count": 14,
+      "last": "2026-10-09"
+    },
+    {
+      "name": "HaikyuuBackend",
+      "company": false,
+      "count": 7,
+      "last": "2026-08-08"
+    },
+    {
+      "name": "HaikyuuFrontend",
+      "company": false,
+      "count": 2,
+      "last": "2026-06-24"
+    },
+    {
+      "name": "PanfilenkaCVDataPlatform",
+      "company": true,
+      "count": 0
+    },
+    {
+      "name": "PanfilenkaCVFrontend",
+      "company": true,
+      "count": 0
+    }
+  ]
+}

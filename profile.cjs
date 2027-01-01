@@ -18,6 +18,7 @@ const last=Object.keys(daily).sort().at(-1)
 const dates=Array.from({length:7},(_,i)=>new Date(Date.parse(last)-(6-i)*86400000).toISOString().slice(0,10))
 const label=d=>new Date(d).toLocaleDateString('en-GB',{month:'short',day:'numeric',timeZone:'UTC'})
 const mint='#41efae', blue='#9299ff', pink='#ff609f', orange='#ffab48', white='#fff9e9', muted='#acbdd5', bg='#060c1c'
+const height=817+activity.projects.length*54
 let s=''
 const rect=(x,y,w,h,c,r=0)=>s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>'
 const txt=(x,y,t,size,c=white,b=400,mono=false)=>s+=`<text x="${x}" y="${y}" font-family="${mono?'Consolas, DejaVu Sans Mono, monospace':'Arial, Liberation Sans, sans-serif'}" font-size="${size}" font-weight="${b}" fill="${c}">${t}</text>`
@@ -31,7 +32,7 @@ function pulse(d,c,i,seconds){
 function dot(x,y,c,r=10){
   s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${white}" stroke-width="4"/>`
 }
-rect(0,0,1200,930,bg)
+rect(0,0,1200,height,bg)
 s+='<defs><pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.6" fill="#263250"/></pattern><radialGradient id="halo"><stop stop-color="#214965"/><stop offset="1" stop-color="#060c1c" stop-opacity="0"/></radialGradient></defs>'
 rect(0,0,1200,350,'url(#grid)')
 rect(665,-105,600,600,'url(#halo)')
@@ -48,39 +49,52 @@ txt(63,236,'DATA ENGINEERING',28,mint,700,true)
 txt(361,236,'/  Python + SQL',26,muted,400,true)
 s+='<image x="783" y="12" width="340" height="338" href="data:image/png;base64,'+fs.readFileSync('banners/portrait.png').toString('base64')+'"/>'
 rect(0,349,1200,2,'#27324a')
-const {days,end,active,organization}=activity
-const top=[organization.weeks,...activity.top]
+const {end,active,projects}=activity
 const total=a=>a.reduce((s,n)=>s+n,0)
-const fmt=i=>new Date(Date.parse(end)-(363-i)*86400000).toISOString().slice(0,10)
 const colors=[mint,blue,pink]
-txt(54,402,'PROJECT ACTIVITY',24,white,700,true)
-txt(367,402,'52 WEEKS   /   '+fmt(0)+'  –  '+end,20,muted,400,true)
-txt(1012,402,'COMMITS',19,muted,700,true)
-const max=Math.max(1,...top.flat())
-for(let i=top.length-1;i>=0;i--){
-  const c=colors[i],y=462+i*72
-  path(`M0 437 H${42-i*13} q16 0 16 16 V${y-9} q0 10 14 10 H84`,c,5)
-  dot(84,y,c,7)
-  txt(112,y+(i?8:0),i?'Private 0'+i:'PanSolutions',24,c,700,true)
-  if(!i)txt(112,y+23,organization.repos+' repositories',17,muted)
-  path('M350 '+y+' H982',c,3)
-  top[i].forEach((n,j)=>{
-    const x=360+j*12
-    if(!n){rect(x-2,y-4,4,8,c,1);return}
-    const h=14+29*Math.sqrt(n/max)
-    rect(x-5,y-h/2,10,h,c,4)
-    rect(x-3,y-3,6,6,white,3)
-  })
-  if(total(top[i]))pulse('M350 '+y+' H982',c,i+1,Math.max(3,8-Math.log2(1+total(top[i].slice(-4)))))
-  txt(1040,y+9,total(top[i]),29,white,700,true)
-}
-rect(54,653,1092,1,'#27324a')
-const metrics=[[active,'projects'],[total(days),'commits'],[days.filter(Boolean).length,'active days'],[total(days.slice(-7)),'last 7 days']]
-metrics.forEach(([n,t],i)=>{
-  const x=54+i*284
-  txt(x,702,n,32,colors[i]||orange,700,true)
-  txt(x+String(n).length*19+15,701,t,21,muted)
+const icons=require('simple-icons')
+const tools=[
+  ['Python','#69b5ff'],['Apacheairflow',mint],['Dbt','#ff795f'],['Snowflake','#62d5ff'],
+  ['Postgresql','#77afff'],['Pandas','#c9a5ff'],['Mongodb','#5fe68a'],['Docker','#53bfff'],
+  ['Typescript','#729cff'],['Git','#ff7659']]
+txt(54,412,'STACK',23,muted,700,true)
+tools.forEach(([key,color],i)=>{
+  const icon=icons['si'+key]
+  const x=184+100*i
+  s+='<g transform="translate('+x+' 371) scale(1.55)"><path fill="'+color+'" d="'+icon.path+'"/></g>'
+  s+='<text x="'+(x+19)+'" y="436" text-anchor="middle" fill="'+white+'" font-size="16" font-family="Arial, sans-serif">'+icon.title.replace('Apache ','')+'</text>'
 })
+rect(54,458,1092,1,'#27324a')
+txt(54,503,'PROJECT ACTIVITY',24,white,700,true)
+txt(588,503,'OWNER',18,muted,700,true)
+txt(820,503,'LAST COMMIT',18,muted,700,true)
+txt(1050,503,'COMMITS',18,muted,700,true)
+const bottom=542+projects.length*54
+const rails=[
+  'M56 534 V'+bottom,
+  'M56 534 C56 558 87 549 87 579 V'+(bottom-32)+' Q87 '+bottom+' 56 '+bottom,
+  'M87 590 C87 612 118 604 118 635 V'+(bottom-78)+' Q118 '+(bottom-54)+' 87 '+(bottom-54)]
+rails.forEach((d,i)=>{path(d,colors[i],4);pulse(d,colors[i],i,5+i)})
+projects.forEach(({name,company,last,count},i)=>{
+  const y=551+54*i, lane=company||i===0?0:(/frontend/i.test(name)&&i>=2&&i<projects.length-1?2:1)
+  const c=colors[lane]
+  dot(56+lane*31,y,c,7)
+  const short=name.length>30?name.slice(0,29)+'…':name
+  txt(155,y+7,short,Math.min(23,670/short.length),white,700,true)
+  txt(588,y+7,company?'PanSolutions':'PanAnastasiy',21,company?mint:blue,400,true)
+  txt(820,y+7,last||'—',21,muted,400,true)
+  txt(1080,y+7,count||'—',24,c,700,true)
+  if(i<projects.length-1)rect(155,y+26,990,1,'#172337')
+})
+rect(54,bottom+4,1092,1,'#27324a')
+const metrics=[[active,'active repos'],[activity.commits,'commits'],[activity.activeDays,'active days']]
+metrics.forEach(([n,t],i)=>{
+  const x=54+i*235
+  txt(x,bottom+48,n,30,colors[i],700,true)
+  txt(x+String(n).length*19+13,bottom+47,t,20,muted)
+})
+txt(796,bottom+46,'52 weeks to '+end,21,muted,400,true)
+s+='<g transform="translate(0 '+(height-930)+')">'
 rect(0,728,1200,202,'#10192d')
 txt(54,776,'LeetCode',32,orange,700)
 txt(54,851,seen.size,64,white,700)
@@ -94,8 +108,9 @@ dates.forEach((d,i)=>{
   txt(x+30,862-h,n,19,n?white:muted,700,true)
   txt(x+3,901,label(d),19,muted,400,true)
 })
-const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="930" viewBox="0 0 1200 930">
-<title>PanAnastasiy · PanSolutions and private projects · ${total(days)} commits over 52 weeks</title>
+s+=' </g>' 
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="${height}" viewBox="0 0 1200 ${height}">
+<title>PanAnastasiy · PanSolutions and private projects · ${activity.commits} commits over 52 weeks</title>
 <style>
 .motion path {animation:flow var(--speed) linear var(--phase) infinite}
 @media (prefers-reduced-motion:reduce) { .motion {display:none} }
@@ -112,4 +127,31 @@ function render(file,width){
 render('banners/profile.png',1800)
 if(process.argv[4])render(process.argv[4],900)
 console.log(seen.size,last,dates.map(d=>daily[d]||0))
+
+// Keep one global palette. Subsequent frames contain only changed pixels.
+const {GIFEncoder,quantize,applyPalette}=require('gifenc')
+const gif=GIFEncoder()
+let palette,previous
+const frames=100
+for(let frame=0;frame<frames;frame++){
+  let lane=0
+  const scene=svg.replace(/<g class="motion"[^>]*>[\s\S]*?<\/g>/g,group=>{
+    const index=lane++,length=index<4?1340:height-730
+    const phase=(frame/frames+index*.253)%1
+    const shift=45-phase*(length+65)
+    return group.replace(/stroke-dasharray="(\d+) \d+"/g,(_,n)=>
+      `stroke-dasharray="${n} 6000" stroke-dashoffset="${shift}"`)
+  })
+  const pixels=new Resvg(scene).render().pixels
+  if(!palette)palette=quantize(pixels,255)
+  const next=applyPalette(pixels,palette)
+  const delta=next.slice()
+  if(previous)for(let i=0;i<next.length;i++)if(previous[i]===next[i])delta[i]=255
+  gif.writeFrame(delta,1200,height,{delay:60,dispose:1,repeat:0,
+    ...(previous?{transparent:true,transparentIndex:255}:{palette:[...palette,[0,0,0]]})})
+  previous=next
+}
+fs.writeFileSync('banners/profile.gif',gif.bytes())
+
+
 

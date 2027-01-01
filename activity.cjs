@@ -46,8 +46,10 @@ async function collect(){
   }
   const company=await pages('/orgs/'+org+'/repos?type=all',orgToken)
   if(!company.some(r=>r.private)) throw Error('Check PANSOLUTIONS_TOKEN')
-  const personal=(await pages('/user/repos?visibility=private&affiliation=owner,collaborator,organization_member',token)).filter(r=>r.private && r.visibility==='private' && r.name!==user && r.owner.login.toLowerCase()!==org.toLowerCase())
-  const repos=[...new Map([...company,...personal].map(r=>[r.id,r])).values()]
+  const personal=(await pages('/user/repos?visibility=private&affiliation=owner',token)).filter(r=>r.private && r.visibility==='private' && r.name!==user && r.owner.login===user)
+  const allowed=new Set(JSON.parse(fs.readFileSync('banners/activity.json')).projects.map(p=>(p.company?org:user)+'/'+p.name))
+  const repos=[...new Map([...company,...personal].filter(r=>allowed.has(r.full_name)).map(r=>[r.id,r])).values()]
+  if(repos.length!==allowed.size) throw Error('Incomplete access')
   const end=Math.floor(Date.now()/day)*day
   const since=new Date(end-363*day-1000).toISOString()
   const series=[]
@@ -65,11 +67,17 @@ async function collect(){
     }
     series.push([...unique.values()])
   }
-  fs.writeFileSync(process.argv[2],JSON.stringify(summarize(series,end,company.length)))
+  const data=summarize(series,end)
+  data.projects=repos.map((r,i)=>{
+    const times=series[i].filter(t=>Date.parse(t)>=end-363*day && Date.parse(t)<end+day).sort()
+    return {name:r.name,company:r.owner.login===org,count:times.length,last:times.at(-1)?.slice(0,10)}
+  }).sort((a,b)=>(b.last||'').localeCompare(a.last||'')||a.name.localeCompare(b.name))
+  fs.writeFileSync(process.argv[2],JSON.stringify({end:data.end,active:data.active,commits:data.days.reduce((a,b)=>a+b,0),activeDays:data.days.filter(Boolean).length,projects:data.projects},null,2))
 }
 module.exports={summarize}
 if(require.main===module) collect().catch(e=>{
-  console.error(['Missing PROFILE_TOKEN','Wrong account','Check PANSOLUTIONS_TOKEN','Page limit'].includes(e.message)||/^HTTP \d+$/.test(e.message)?e.message:'Activity sync failed')
+  console.error(['Missing PROFILE_TOKEN','Wrong account','Check PANSOLUTIONS_TOKEN','Incomplete access','Page limit'].includes(e.message)||/^HTTP \d+$/.test(e.message)?e.message:'Activity sync failed')
   process.exitCode=1
 })
+
 
