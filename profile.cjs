@@ -34,7 +34,8 @@ const stack=[
 ]
 const stackOffset=stack.length*58+36-108+56
 const footer=817+stackOffset+activity.projects.length*54-202
-const height=footer+262
+const pr=footer+262
+const height=pr+407
 let s=''
 const rect=(x,y,w,h,c,r=0)=>s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>'
 const txt=(x,y,t,size,c=white,b=400,mono=false)=>s+=`<text x="${x}" y="${y}" font-family="${mono?'Consolas, DejaVu Sans Mono, monospace':'Arial, Liberation Sans, sans-serif'}" font-size="${size}" font-weight="${b}" fill="${c}">${t}</text>`
@@ -94,7 +95,7 @@ fork(30,338,blue,1)
 ;[64,284,312].forEach((a,i)=>dot(74,a,[blue,orange,pink][i],6))
 fork(360,stackOffset+449,mint,2)
 fork(stackOffset+467,footer-12,pink,3)
-fork(footer+10,height-30,orange,4)
+fork(footer+10,pr-30,orange,4)
 ref(122,99,'header',blue)
 ref(310,99,'HEAD → master',mint)
 ref(123,390,'tech-stack',mint)
@@ -148,7 +149,7 @@ projects.forEach(({name,company,last,count},i)=>{
   txt(155,y+7,short,Math.min(23,670/short.length),white,700,true)
   txt(588,y+7,company?'PanSolutions':'PanAnastasiy',21,company?pink:blue,400,true)
   txt(820,y+7,last||'—',21,muted,400,true)
-  txt(1080,y+7,count||'—',24,c,700,true)
+  txt(1080,y+7,count,24,c,700,true)
   if(i<projects.length-1)rect(155,y+26,990,1,'#172337')
 })
 rect(120,bottom+4,1024,1,'#27324a')
@@ -158,7 +159,7 @@ metrics.forEach(([n,t],i)=>{
   txt(x,bottom+48,n,30,colors[i],700,true)
   txt(x+String(n).length*19+13,bottom+47,t,20,muted)
 })
-txt(796,bottom+46,'52 weeks to '+end,21,muted,400,true)
+txt(789,bottom+46,'ALL TIME · '+end,21,muted,400,true)
 s+='</g><g transform="translate(0 '+(footer-728)+')">'
 ref(124,768,'leetcode',orange)
 dot(74,768,orange,6)
@@ -178,9 +179,60 @@ dates.forEach((d,i)=>{
   txt(x+3,901,label(d),19,muted,400,true)
 })
 s+=' </g>'
+// An open branch stops short of master. The pending merge is part of the artwork.
+s+=`<g transform="translate(0 ${pr})">`
+const kindness='M32 17 C32 38 74 28 74 54 V346'
+path(kindness,pink,4)
+pulse(kindness,pink,2,3,378)
+dot(32,17,mint,6)
+dot(74,346,pink,8)
+dot(32,377,mint,7)
+const ghText='#f0f6fc',ghMuted='#a1aab5',border='#3d444d',panel='#151b23'
+txt(119,59,'Bring a little kindness and happiness to master',33,ghText,700)
+txt(914,59,'#1',32,ghMuted)
+s+='<g id="open-state">'
+rect(119,81,110,40,'#238636',20)
+path('M140 94v14 M150 94h4q4 0 4 4v10 M152 90l-4 4 4 4',ghText,2)
+for(const [x,y] of [[140,94],[140,108],[158,108]])s+=`<circle cx="${x}" cy="${y}" r="2.7" fill="${ghText}"/>`
+txt(171,108,'Open',18,ghText,700)
+txt(246,108,'PanAnastasiy',20,ghText,700)
+txt(385,108,'wants to merge 1 commit into',20,ghMuted)
+function branchTag(x,w,name){
+  rect(x,85,w,32,'#112c49',6)
+  txt(x+10,107,name,18,'#79c0ff',400,true)
+}
+branchTag(653,92,'master')
+txt(756,108,'from',20,ghMuted)
+branchTag(810,274,'kindness-and-happiness')
+s+='</g>'
+rect(119,144,1030,234,border,12)
+rect(121,146,1026,230,panel,10)
+rect(121,146,5,230,'#3fb950',2)
+s+='<g id="confirm-panel">'
+txt(150,185,'Commit message',21,ghText,700)
+rect(150,201,967,51,border,8)
+rect(152,203,963,47,'#0d1117',7)
+txt(167,234,'Merge pull request #1 from PanAnastasiy/kindness-and-happiness',20,ghText,400,true)
+txt(151,286,'Add a little more kindness to every commit.',20,ghMuted)
+rect(150,307,200,48,'#238636',9)
+txt(173,338,'Confirm merge',21,'#ffffff',700)
+rect(363,307,110,48,border,9)
+rect(365,309,106,44,'#212830',8)
+txt(384,338,'Cancel',20,ghText,700)
+path('M833 330l6 6 12-14','#3fb950',3)
+txt(863,338,'No conflicts with master',20,ghMuted)
+s+='</g>'
+s+='<g transform="translate(1095 47) scale(.63)"><g class="heart">'
+const heart=['01100110','11111111','11111111','01111110','00111100','00011000']
+heart.forEach((row,j)=>[...row].forEach((v,i)=>{
+  if(v==='1')rect((i-4)*12,(j-3)*12,12,12,i===1&&j===1?'#ffd3e6':j>3?'#e34287':pink)
+}))
+s+='</g></g></g>'
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="${height}" viewBox="0 0 1200 ${height}">
-<title>PanAnastasiy · PanSolutions and private projects · ${activity.commits} commits over 52 weeks</title>
+<title>PanAnastasiy · ${activity.commits} commits across all branches and authors · ${end}</title>
 <style>
+.heart {animation:beat 1.5s ease-in-out infinite}
+@keyframes beat {0%,36%,100% {transform:scale(1)} 10%,26% {transform:scale(1.13)} 18% {transform:scale(1.03)}}
 .motion path {animation:flow var(--speed) linear var(--phase) infinite}
 
 @keyframes flow {
@@ -211,7 +263,8 @@ for(let frame=0;frame<frames;frame++){
     return group.replace(/stroke-dasharray="(\d+) \d+"/g,(_,n)=>
       `stroke-dasharray="${n} 6000" stroke-dashoffset="${shift}"`)
   })
-  const pixels=new Resvg(scene).render().pixels
+  const beat=1+0.13*Math.max(0,Math.sin(4*Math.PI*(frame%25)/25))**4
+  const pixels=new Resvg(scene.replace('class="heart"',`transform="scale(${beat})"`)).render().pixels
   if(!palette)palette=quantize(pixels,255)
   const next=applyPalette(pixels,palette)
   const delta=next.slice()
