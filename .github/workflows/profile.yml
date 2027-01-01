@@ -1,0 +1,37 @@
+name: Refresh profile artwork
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 */6 * * *'
+concurrency: profile-refresh
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: PanAnastasiy/LeetCode
+          path: practice
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect anonymous activity
+        env:
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
+          PANSOLUTIONS_TOKEN: ${{ secrets.PANSOLUTIONS_TOKEN }}
+        run: node activity.cjs "$env:RUNNER_TEMP/activity.json"
+      - run: npm install --no-save --ignore-scripts @resvg/resvg-js@2.6.2
+      - run: node profile.cjs practice "$env:RUNNER_TEMP/activity.json"
+      - shell: bash
+        run: |
+          git add banners/profile.png banners/profile.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh profile activity"
+          git push
